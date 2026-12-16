@@ -1,0 +1,15 @@
+node_modules
+dist
+.wrangler
+server/data/*.db
+server/data/*.db-*
+server/uploads/*
+!server/uploads/.gitkeep
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+.DS_Store
+Thumbs.db

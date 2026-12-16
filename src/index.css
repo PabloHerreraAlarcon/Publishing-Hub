@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --brand-bg-light: #18181b;
+    --brand-hover-light: #27272a;
+    --brand-fg-light: #ffffff;
+    --brand-bg-dark: #f4f4f5;
+    --brand-hover-dark: #e4e4e7;
+    --brand-fg-dark: #18181b;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f7f6f3;
+    color: #161618;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .dark body,
+  html.dark body {
+    background-color: #0b0c0f;
+    color: #f4f4f5;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.024em;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select {
+    cursor: pointer;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Editorial luxury surfaces & tactile hovers */
+.surface-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(24, 24, 27, 0.075);
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.03),
+    0 8px 24px -16px rgba(24, 24, 27, 0.08);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.dark .surface-card {
+  background-color: #12141a;
+  border-color: rgba(255, 255, 255, 0.075);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 12px 28px -16px rgba(0, 0, 0, 0.55);
+}
+
+.surface-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(24, 24, 27, 0.16);
+  box-shadow:
+    0 2px 6px rgba(24, 24, 27, 0.05),
+    0 18px 36px -18px rgba(24, 24, 27, 0.16);
+}
+
+.dark .surface-interactive:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.35),
+    0 20px 40px -18px rgba(0, 0, 0, 0.72);
+}
+
+.surface-interactive:active {
+  transform: translateY(-0.5px) scale(0.992);
+}
+
+/* Subtle luxury button lift */
+.btn-tactile {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Dynamic Brand Accent (WCAG-safe Light & Dark adaptation) */
+.brand-solid {
+  background-color: var(--brand-bg-light);
+  color: var(--brand-fg-light);
+}
+
+.brand-solid-interactive {
+  background-color: var(--brand-bg-light);
+  color: var(--brand-fg-light);
+}
+
+.brand-solid-interactive:hover:not(:disabled) {
+  background-color: var(--brand-hover-light);
+}
+
+.dark .brand-solid {
+  background-color: var(--brand-bg-dark);
+  color: var(--brand-fg-dark);
+}
+
+.dark .brand-solid-interactive {
+  background-color: var(--brand-bg-dark);
+  color: var(--brand-fg-dark);
+}
+
+.dark .brand-solid-interactive:hover:not(:disabled) {
+  background-color: var(--brand-hover-dark);
+}
+
+/* Refined editorial scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.22);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.42);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

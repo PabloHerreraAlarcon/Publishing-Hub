@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ph-studio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-10-01",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "ph-studio.cl", "custom_domain": true },
+    { "pattern": "www.ph-studio.cl", "custom_domain": true }
+  ],
+  "vars": {
+    "PUBLIC_BASE_URL": "https://ph-studio.cl"
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/uploads/*", "/c/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ph-studio-db",
+      "database_id": "6e20b9b1-28c5-473a-a6e4-de7ab409d20c"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "ph-studio-media"
+    }
+  ]
+}

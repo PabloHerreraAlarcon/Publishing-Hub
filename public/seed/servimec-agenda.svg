@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350">
+  <rect width="1080" height="1350" fill="#1E3A8A"/>
+  <rect x="80" y="80" width="920" height="1190" rx="44" fill="#FFFFFF"/>
+  <rect x="148" y="156" width="290" height="54" rx="27" fill="#DBEAFE"/>
+  <text x="293" y="191" font-family="sans-serif" font-weight="700" font-size="22" fill="#1D4ED8" text-anchor="middle" letter-spacing="2">CUPOS DISPONIBLES</text>
+  <text x="148" y="356" font-family="sans-serif" font-weight="800" font-size="82" fill="#0F172A">AGENDA</text>
+  <text x="148" y="450" font-family="sans-serif" font-weight="800" font-size="82" fill="#1D4ED8">ABIERTA</text>
+  <text x="148" y="534" font-family="sans-serif" font-weight="600" font-size="36" fill="#475569">Noviembre &amp; Diciembre 2026</text>
+  <rect x="148" y="616" width="784" height="320" rx="28" fill="#F1F5F9"/>
+  <text x="196" y="704" font-family="sans-serif" font-weight="700" font-size="30" fill="#0F172A">• Cambio de lubricantes y filtros</text>
+  <text x="196" y="778" font-family="sans-serif" font-weight="700" font-size="30" fill="#0F172A">• Diagnóstico computarizado</text>
+  <text x="196" y="852" font-family="sans-serif" font-weight="700" font-size="30" fill="#0F172A">• Mantención preventiva general</text>
+  <rect x="148" y="1024" width="784" height="92" rx="20" fill="#0F172A"/>
+  <text x="540" y="1080" font-family="sans-serif" font-weight="700" font-size="28" fill="#FFFFFF" text-anchor="middle">SERVICIO AUTOMOTRIZ SERVIMEC · PADRE HURTADO</text>
+</svg>

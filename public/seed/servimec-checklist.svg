@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350">
+  <rect width="1080" height="1350" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1080" height="390" fill="#1D4ED8"/>
+  <text x="96" y="140" font-family="sans-serif" font-weight="700" font-size="22" fill="#BFDBFE" letter-spacing="3">GUÍA PRÁCTICA · SERVIMEC</text>
+  <text x="96" y="232" font-family="sans-serif" font-weight="800" font-size="70" fill="#FFFFFF">CHECKLIST</text>
+  <text x="96" y="314" font-family="sans-serif" font-weight="800" font-size="70" fill="#93C5FD">PRE-VIAJE</text>
+  <!-- 5 checklist cards -->
+  <g font-family="sans-serif">
+    <rect x="96" y="450" width="888" height="116" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <circle cx="164" cy="508" r="24" fill="#DCFCE7"/><text x="164" y="517" font-size="26" font-weight="800" fill="#15803D" text-anchor="middle">✓</text>
+    <text x="216" y="518" font-size="30" font-weight="700" fill="#0F172A">01. Nivel de aceite y refrigerante</text>
+
+    <rect x="96" y="592" width="888" height="116" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <circle cx="164" cy="650" r="24" fill="#DCFCE7"/><text x="164" y="659" font-size="26" font-weight="800" fill="#15803D" text-anchor="middle">✓</text>
+    <text x="216" y="660" font-size="30" font-weight="700" fill="#0F172A">02. Frenos, pastillas y líquido</text>
+
+    <rect x="96" y="734" width="888" height="116" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <circle cx="164" cy="792" r="24" fill="#DCFCE7"/><text x="164" y="801" font-size="26" font-weight="800" fill="#15803D" text-anchor="middle">✓</text>
+    <text x="216" y="802" font-size="30" font-weight="700" fill="#0F172A">03. Presión y estado de neumáticos</text>
+
+    <rect x="96" y="876" width="888" height="116" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <circle cx="164" cy="934" r="24" fill="#DCFCE7"/><text x="164" y="943" font-size="26" font-weight="800" fill="#15803D" text-anchor="middle">✓</text>
+    <text x="216" y="944" font-size="30" font-weight="700" fill="#0F172A">04. Luces altas, bajas e intermitentes</text>
+
+    <rect x="96" y="1018" width="888" height="116" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <circle cx="164" cy="1076" r="24" fill="#DCFCE7"/><text x="164" y="1085" font-size="26" font-weight="800" fill="#15803D" text-anchor="middle">✓</text>
+    <text x="216" y="1086" font-size="30" font-weight="700" fill="#0F172A">05. Batería y plumillas limpiaparabrisas</text>
+  </g>
+  <text x="540" y="1248" font-family="sans-serif" font-weight="700" font-size="24" fill="#1D4ED8" text-anchor="middle" letter-spacing="2">SERVICIO AUTOMOTRIZ SERVIMEC · PADRE HURTADO</text>
+</svg>

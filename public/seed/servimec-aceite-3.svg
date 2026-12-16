@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350">
+  <rect width="1080" height="1350" fill="#111827"/>
+  <rect x="88" y="96" width="210" height="48" rx="24" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-opacity="0.5"/>
+  <text x="193" y="128" font-family="sans-serif" font-weight="700" font-size="20" fill="#FCD34D" text-anchor="middle" letter-spacing="2">CARRUSEL 03/04</text>
+  <text x="88" y="340" font-family="monospace" font-weight="800" font-size="140" fill="#F59E0B" opacity="0.25">02</text>
+  <text x="88" y="450" font-family="sans-serif" font-weight="800" font-size="68" fill="#FFFFFF">Color oscuro o</text>
+  <text x="88" y="534" font-family="sans-serif" font-weight="800" font-size="68" fill="#FBBF24">textura muy espesa</text>
+  <rect x="88" y="620" width="904" height="320" rx="28" fill="#1F2937" stroke="#374151" stroke-width="2"/>
+  <text x="140" y="720" font-family="sans-serif" font-weight="600" font-size="32" fill="#E5E7EB">Revisa la varilla en frío: el aceite limpio</text>
+  <text x="140" y="772" font-family="sans-serif" font-weight="600" font-size="32" fill="#E5E7EB">tiene tono ámbar traslúcido. Si está negro</text>
+  <text x="140" y="824" font-family="sans-serif" font-weight="600" font-size="32" fill="#E5E7EB">y con partículas, toca cambio inmediato.</text>
+  <line x1="88" y1="1150" x2="992" y2="1150" stroke="#374151" stroke-width="2"/>
+  <text x="88" y="1220" font-family="sans-serif" font-weight="700" font-size="26" fill="#FFFFFF" letter-spacing="2">SERVIMEC AUTOMOTRIZ</text>
+  <text x="992" y="1220" font-family="sans-serif" font-weight="600" font-size="24" fill="#FBBF24" text-anchor="end">Siguiente →</text>
+</svg>

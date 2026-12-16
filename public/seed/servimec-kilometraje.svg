@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#bg5)"/>
+  <circle cx="540" cy="490" r="260" fill="none" stroke="#1E3A8A" stroke-width="32"/>
+  <path d="M320 620 A260 260 0 1 1 760 620" fill="none" stroke="#38BDF8" stroke-width="32" stroke-linecap="round"/>
+  <text x="540" y="475" font-family="monospace" font-weight="800" font-size="78" fill="#FFFFFF" text-anchor="middle">10.000</text>
+  <text x="540" y="535" font-family="sans-serif" font-weight="700" font-size="28" fill="#7DD3FC" text-anchor="middle" letter-spacing="6">KILÓMETROS</text>
+  <text x="540" y="860" font-family="sans-serif" font-weight="800" font-size="60" fill="#FFFFFF" text-anchor="middle">Mantención por</text>
+  <text x="540" y="936" font-family="sans-serif" font-weight="800" font-size="60" fill="#38BDF8" text-anchor="middle">kilometraje oficial</text>
+  <text x="540" y="1025" font-family="sans-serif" font-weight="500" font-size="28" fill="#94A3B8" text-anchor="middle">Pauta de fabricante · Repuestos homologados</text>
+  <rect x="270" y="1120" width="540" height="76" rx="38" fill="#2563EB"/>
+  <text x="540" y="1168" font-family="sans-serif" font-weight="700" font-size="26" fill="#FFFFFF" text-anchor="middle">Cotiza por WhatsApp · Servimec</text>
+</svg>
