@@ -364,7 +364,7 @@ async function linkedInRequest<T = Record<string, unknown>>(
  */
 export async function discoverLinkedInAccounts(
   accessToken: string
-): Promise<LinkedInDiscoveredAccount[]> {
+): Promise<{ accounts: LinkedInDiscoveredAccount[]; org_error?: string }> {
   const cleanToken = accessToken.trim();
   if (!cleanToken) throw new Error('Ingresa un token de LinkedIn válido.');
 
@@ -513,7 +513,7 @@ export async function discoverLinkedInAccounts(
     );
   }
 
-  return accounts;
+  return { accounts, org_error: orgErr || undefined };
 }
 
 async function readMediaBytes(

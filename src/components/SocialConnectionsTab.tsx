@@ -237,7 +237,11 @@ export function SocialConnectionsTab({
     try {
       const res = await api.discoverLinkedInAccounts(linkedInToken.trim());
       setDiscoveredLinkedIn(res.accounts);
-      onToast('success', `Se detectaron ${res.accounts.length} cuenta(s) de LinkedIn.`);
+      if (res.org_error) {
+        onToast('error', `LinkedIn empresas: ${res.org_error}`);
+      } else {
+        onToast('success', `Se detectaron ${res.accounts.length} cuenta(s) de LinkedIn.`);
+      }
     } catch (err) {
       onToast(
         'error',

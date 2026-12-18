@@ -2109,8 +2109,8 @@ app.post('/api/social/linkedin/discover', requireAdmin, async (c) => {
     return c.json({ error: 'Pega primero un token de LinkedIn.' }, 400);
   }
   try {
-    const accounts = await discoverLinkedInAccounts(accessToken);
-    return c.json({ accounts });
+    const res = await discoverLinkedInAccounts(accessToken);
+    return c.json(res);
   } catch (err) {
     return c.json(
       {

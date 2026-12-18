@@ -316,10 +316,13 @@ export const api = {
     }),
 
   discoverLinkedInAccounts: (access_token: string) =>
-    request<{ accounts: LinkedInDiscoveredAccount[] }>('/api/social/linkedin/discover', {
-      method: 'POST',
-      body: JSON.stringify({ access_token }),
-    }),
+    request<{ accounts: LinkedInDiscoveredAccount[]; org_error?: string }>(
+      '/api/social/linkedin/discover',
+      {
+        method: 'POST',
+        body: JSON.stringify({ access_token }),
+      }
+    ),
 
   getYouTubeAppConfig: () =>
     request<{ client_id: string; has_secret: boolean }>('/api/social/youtube/config'),
