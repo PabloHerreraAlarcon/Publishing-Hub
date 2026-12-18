@@ -432,7 +432,7 @@ export async function discoverLinkedInAccounts(
           role?: string;
           state?: string;
         }>;
-      }>('/rest/organizationAcls?q=roleAssignee&state=APPROVED', 'GET', cleanToken);
+      }>('/rest/organizationAcls?q=roleAssignee', 'GET', cleanToken);
     } catch {
       acls = await linkedInRequest<{
         elements?: Array<{
@@ -440,7 +440,22 @@ export async function discoverLinkedInAccounts(
           role?: string;
           state?: string;
         }>;
-      }>('/v2/organizationAcls?q=roleAssignee&state=APPROVED', 'GET', cleanToken, undefined, false);
+      }>('/v2/organizationAcls?q=roleAssignee', 'GET', cleanToken, undefined, false);
+    }
+
+    if (!acls.elements || acls.elements.length === 0) {
+      try {
+        const v2 = await linkedInRequest<{
+          elements?: Array<{
+            organization?: string;
+            role?: string;
+            state?: string;
+          }>;
+        }>('/v2/organizationAcls?q=roleAssignee', 'GET', cleanToken, undefined, false);
+        if (v2.elements && v2.elements.length > 0) acls = v2;
+      } catch {
+        // ignore fallback error
+      }
     }
 
     const publishRoles = new Set([
@@ -453,6 +468,8 @@ export async function discoverLinkedInAccounts(
     for (const el of acls.elements ?? []) {
       const orgUrn = String(el.organization ?? '').trim();
       const role = String(el.role ?? '').toUpperCase();
+      const state = String(el.state ?? '').toUpperCase();
+      if (state && state !== 'APPROVED') continue;
       if (!orgUrn.startsWith('urn:li:organization:') || seenOrgs.has(orgUrn)) continue;
       if (role && !publishRoles.has(role)) continue;
       seenOrgs.add(orgUrn);
