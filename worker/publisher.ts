@@ -417,6 +417,7 @@ export async function discoverLinkedInAccounts(
   }
 
   // 2. Administered Company Pages via /rest/organizationAcls (with /v2/organizationAcls fallback)
+  let orgErr = '';
   try {
     let acls: {
       elements?: Array<{
@@ -424,37 +425,31 @@ export async function discoverLinkedInAccounts(
         role?: string;
         state?: string;
       }>;
-    };
-    try {
-      acls = await linkedInRequest<{
-        elements?: Array<{
-          organization?: string;
-          role?: string;
-          state?: string;
-        }>;
-      }>('/rest/organizationAcls?q=roleAssignee', 'GET', cleanToken);
-    } catch {
-      acls = await linkedInRequest<{
-        elements?: Array<{
-          organization?: string;
-          role?: string;
-          state?: string;
-        }>;
-      }>('/v2/organizationAcls?q=roleAssignee', 'GET', cleanToken, undefined, false);
-    }
+    } = { elements: [] };
 
-    if (!acls.elements || acls.elements.length === 0) {
+    const orgQueries: Array<{ path: string; rest: boolean }> = [
+      { path: '/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED', rest: true },
+      { path: '/rest/organizationAcls?q=roleAssignee', rest: true },
+      { path: '/v2/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED', rest: false },
+      { path: '/v2/organizationAcls?q=roleAssignee', rest: false },
+    ];
+
+    for (const q of orgQueries) {
       try {
-        const v2 = await linkedInRequest<{
+        const res = await linkedInRequest<{
           elements?: Array<{
             organization?: string;
             role?: string;
             state?: string;
           }>;
-        }>('/v2/organizationAcls?q=roleAssignee', 'GET', cleanToken, undefined, false);
-        if (v2.elements && v2.elements.length > 0) acls = v2;
-      } catch {
-        // ignore fallback error
+        }>(q.path, 'GET', cleanToken, undefined, q.rest);
+        if (res.elements && res.elements.length > 0) {
+          acls = res;
+          orgErr = '';
+          break;
+        }
+      } catch (e) {
+        orgErr = e instanceof Error ? e.message : String(e);
       }
     }
 
@@ -505,13 +500,14 @@ export async function discoverLinkedInAccounts(
       });
     }
   } catch (err) {
-    if (!lastErr) lastErr = err instanceof Error ? err.message : String(err);
+    orgErr = err instanceof Error ? err.message : String(err);
   }
 
   if (accounts.length === 0) {
     throw new Error(
-      lastErr ||
-        'El token de LinkedIn no devolvió perfiles ni páginas de empresa. Verifica los permisos (openid, profile, w_member_social o r_organization_admin, w_organization_social).'
+      orgErr ||
+        lastErr ||
+        'El token de LinkedIn no devolvió perfiles ni páginas de empresa. Verifica los permisos (rw_organization_admin, w_organization_social).'
     );
   }
 
