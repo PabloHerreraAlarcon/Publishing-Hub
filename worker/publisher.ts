@@ -6,7 +6,19 @@ import { publishToYouTube, testYouTubeConnection } from './youtube';
 const META_GRAPH_VERSION = 'v27.0';
 const META_GRAPH_BASE = `https://graph.facebook.com/${META_GRAPH_VERSION}`;
 const LINKEDIN_API_BASE = 'https://api.linkedin.com';
-const LINKEDIN_VERSION = '202511';
+
+/**
+ * Returns an always-active LinkedIn REST API version (previous month in YYYYMM format)
+ * so LinkedIn's 12-month version sunset never breaks publishing.
+ */
+function getLinkedInVersion(): string {
+  const d = new Date();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() - 1);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  return `${y}${m}`;
+}
 
 export interface MetaDiscoveredPage {
   page_id: string;
@@ -310,7 +322,7 @@ async function linkedInRequest<T = Record<string, unknown>>(
     Authorization: `Bearer ${accessToken}`,
   };
   if (useRestHeaders) {
-    headers['Linkedin-Version'] = LINKEDIN_VERSION;
+    headers['Linkedin-Version'] = getLinkedInVersion();
     headers['X-Restli-Protocol-Version'] = '2.0.0';
   }
   if (jsonBody !== undefined) {
