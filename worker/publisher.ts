@@ -422,6 +422,7 @@ export async function discoverLinkedInAccounts(
     let acls: {
       elements?: Array<{
         organization?: string;
+        organizationTarget?: string;
         role?: string;
         state?: string;
       }>;
@@ -439,6 +440,7 @@ export async function discoverLinkedInAccounts(
         const res = await linkedInRequest<{
           elements?: Array<{
             organization?: string;
+            organizationTarget?: string;
             role?: string;
             state?: string;
           }>;
@@ -461,7 +463,7 @@ export async function discoverLinkedInAccounts(
     const seenOrgs = new Set<string>();
 
     for (const el of acls.elements ?? []) {
-      const orgUrn = String(el.organization ?? '').trim();
+      const orgUrn = String(el.organization ?? el.organizationTarget ?? '').trim();
       const role = String(el.role ?? '').toUpperCase();
       const state = String(el.state ?? '').toUpperCase();
       if (state && state !== 'APPROVED') continue;
