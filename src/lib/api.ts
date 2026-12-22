@@ -233,17 +233,101 @@ export const api = {
       method: 'DELETE',
     }),
 
-  // File upload
-  uploadFile: async (file: File): Promise<{ url: string }> => {
-    const fd = new FormData();
-    fd.append('file', file);
-    return request<{ url: string }>('/api/upload', {
+  // File upload (uses single-request for <= 50 MB, and R2 Multipart Upload in 25 MB chunks up to 500 MB)
+  uploadFile: async (file: File, onProgress?: (pct: number) => void): Promise<{ url: string }> => {
+    const MULTIPART_THRESHOLD = 50 * 1024 * 1024;
+    const CHUNK_SIZE = 25 * 1024 * 1024;
+
+    if (file.size <= MULTIPART_THRESHOLD) {
+      const fd = new FormData();
+      fd.append('file', file);
+      onProgress?.(20);
+      const res = await request<{ url: string }>('/api/upload', {
+        method: 'POST',
+        body: fd,
+      });
+      onProgress?.(100);
+      return res;
+    }
+
+    const init = await request<{ uploadId: string; key: string }>('/api/upload/multipart/init', {
       method: 'POST',
-      body: fd,
+      body: JSON.stringify({
+        filename: file.name,
+        contentType: file.type || 'video/mp4',
+        size: file.size,
+      }),
     });
+
+    const parts: Array<{ partNumber: number; etag: string }> = [];
+    const totalParts = Math.ceil(file.size / CHUNK_SIZE);
+
+    try {
+      for (let i = 0; i < totalParts; i++) {
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(file.size, start + CHUNK_SIZE);
+        const chunk = file.slice(start, end);
+        const partNumber = i + 1;
+
+        const partRes = await fetch(
+          `/api/upload/multipart/part?key=${encodeURIComponent(init.key)}&uploadId=${encodeURIComponent(init.uploadId)}&partNumber=${partNumber}`,
+          {
+            method: 'PUT',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: chunk,
+          }
+        );
+        const partData = (await partRes.json().catch(() => ({}))) as {
+          partNumber?: number;
+          etag?: string;
+          error?: string;
+        };
+        if (!partRes.ok || !partData.etag) {
+          throw new Error(partData.error || `Error subiendo parte ${partNumber} de ${totalParts}.`);
+        }
+        parts.push({ partNumber, etag: partData.etag });
+        onProgress?.(Math.min(95, Math.round(((i + 1) / totalParts) * 95)));
+      }
+
+      const completed = await request<{ url: string }>('/api/upload/multipart/complete', {
+        method: 'POST',
+        body: JSON.stringify({
+          key: init.key,
+          uploadId: init.uploadId,
+          parts,
+          size: file.size,
+          contentType: file.type || 'video/mp4',
+        }),
+      });
+      onProgress?.(100);
+      return completed;
+    } catch (err) {
+      await fetch('/api/upload/multipart/abort', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: init.key, uploadId: init.uploadId }),
+      }).catch(() => {});
+      throw err;
+    }
   },
 
-  uploadFiles: async (files: File[]): Promise<{ urls: string[] }> => {
+  uploadFiles: async (
+    files: File[],
+    onProgress?: (pct: number) => void
+  ): Promise<{ urls: string[] }> => {
+    const hasLarge = files.some((f) => f.size > 50 * 1024 * 1024);
+    if (hasLarge) {
+      const urls: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const { url } = await api.uploadFile(files[i], (pct) => {
+          onProgress?.(Math.round(((i + pct / 100) / files.length) * 100));
+        });
+        urls.push(url);
+      }
+      return { urls };
+    }
     const fd = new FormData();
     for (const file of files) {
       fd.append('files', file);

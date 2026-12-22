@@ -87,6 +87,7 @@ export function PostEditorModal({
   const [activeSlide, setActiveSlide] = useState(0);
 
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [saving, setSaving] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [draggedSlideIdx, setDraggedSlideIdx] = useState<number | null>(null);
@@ -166,11 +167,12 @@ export function PostEditorModal({
     const batch = files.slice(0, remaining);
     const includesVideo = batch.some((f) => f.type.startsWith('video/'));
     setUploading(true);
+    setUploadProgress(0);
     try {
       const { urls } =
         batch.length === 1
-          ? { urls: [(await api.uploadFile(batch[0])).url] }
-          : await api.uploadFiles(batch);
+          ? { urls: [(await api.uploadFile(batch[0], setUploadProgress)).url] }
+          : await api.uploadFiles(batch, setUploadProgress);
 
       setMediaUrls((prev) => {
         const next = [...prev, ...urls];
@@ -293,7 +295,7 @@ export function PostEditorModal({
               {isEditing ? 'Editar publicación' : 'Nueva publicación en grilla'}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Sube imágenes, videos (MP4/MOV/WebM hasta 95 MB) o arma un carrusel de hasta {MAX_SLIDES} piezas.
+              Sube imágenes, videos (MP4/MOV/WebM hasta 500 MB) o arma un carrusel de hasta {MAX_SLIDES} piezas.
             </p>
           </div>
           <button
@@ -367,7 +369,11 @@ export function PostEditorModal({
                 {uploading ? (
                   <div className="flex flex-col items-center gap-2 text-xs font-medium text-zinc-500">
                     <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
-                    Subiendo láminas...
+                    <span>
+                      {uploadProgress > 0 && uploadProgress < 100
+                        ? `Subiendo archivo... ${uploadProgress}%`
+                        : 'Subiendo láminas...'}
+                    </span>
                   </div>
                 ) : currentUrl ? (
                   <>
@@ -431,7 +437,7 @@ export function PostEditorModal({
                       Arrastra imágenes o videos aquí
                     </p>
                     <p className="mt-1 text-[11px] text-zinc-400">
-                      PNG, JPG, WebP o MP4/MOV/WebM (hasta 95 MB) · Múltiples archivos para carrusel
+                      PNG, JPG, WebP o MP4/MOV/WebM (hasta 500 MB) · Múltiples archivos para carrusel
                     </p>
                   </div>
                 )}

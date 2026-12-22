@@ -8,7 +8,8 @@ import { randomHex } from './auth';
  * and a max single file size of 25 MB, plus automatic deletion of unreferenced objects.
  */
 export const MAX_STORAGE_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB hard cap
-export const MAX_FILE_BYTES = 95 * 1024 * 1024; // 95 MB max per file (safe under Cloudflare Free 100 MB request cap)
+export const MAX_FILE_BYTES = 500 * 1024 * 1024; // 500 MB max per file (via R2 multipart upload)
+export const MAX_SINGLE_UPLOAD_BYTES = 95 * 1024 * 1024; // 95 MB single-request limit (Cloudflare Free 100 MB cap)
 
 const MIME_TO_EXT: Record<string, string> = {
   'image/png': '.png',
@@ -72,8 +73,8 @@ export async function uploadFileToR2(env: Env, file: File): Promise<string> {
     throw new Error('El archivo recibido está vacío.');
   }
 
-  if (file.size > MAX_FILE_BYTES) {
-    throw new Error('El archivo supera el límite de 95 MB por archivo.');
+  if (file.size > MAX_SINGLE_UPLOAD_BYTES) {
+    throw new Error('Usa la subida multiparte para archivos mayores a 95 MB.');
   }
 
   const usage = await getStorageUsage(env.DB);
@@ -100,6 +101,88 @@ export async function uploadFileToR2(env: Env, file: File): Promise<string> {
     .run();
 
   return `/uploads/${key}`;
+}
+
+export async function createMultipartR2Upload(
+  env: Env,
+  opts: { filename: string; contentType: string; size: number }
+): Promise<{ uploadId: string; key: string }> {
+  const contentType = (opts.contentType || '').toLowerCase();
+  if (!contentType.startsWith('image/') && !contentType.startsWith('video/')) {
+    throw new Error('Solo se permiten imágenes o videos (PNG, JPG, WebP, MP4, MOV, WebM).');
+  }
+  if (!Number.isFinite(opts.size) || opts.size <= 0) {
+    throw new Error('El archivo recibido está vacío.');
+  }
+  if (opts.size > MAX_FILE_BYTES) {
+    throw new Error('El archivo supera el límite de 500 MB por archivo.');
+  }
+  const usage = await getStorageUsage(env.DB);
+  if (usage.usedBytes + opts.size > MAX_STORAGE_BYTES) {
+    throw new Error(
+      'Se alcanzó el tope de seguridad gratuito (5 GB) para evitar cobros en Cloudflare R2. Elimina publicaciones antiguas antes de subir nuevos archivos.'
+    );
+  }
+
+  const key = sanitizeFileKey(opts.filename || 'video.mp4', contentType);
+  const mp = await env.MEDIA.createMultipartUpload(key, {
+    httpMetadata: {
+      contentType,
+      cacheControl: 'private, max-age=31536000, immutable',
+    },
+  });
+  return { uploadId: mp.uploadId, key };
+}
+
+export async function uploadMultipartR2Part(
+  env: Env,
+  opts: { key: string; uploadId: string; partNumber: number; body: ReadableStream | ArrayBuffer }
+): Promise<{ partNumber: number; etag: string }> {
+  if (!opts.key || opts.key.includes('/') || opts.key.includes('..')) {
+    throw new Error('Clave de archivo inválida.');
+  }
+  const mp = env.MEDIA.resumeMultipartUpload(opts.key, opts.uploadId);
+  const uploaded = await mp.uploadPart(opts.partNumber, opts.body);
+  return { partNumber: uploaded.partNumber, etag: uploaded.etag };
+}
+
+export async function completeMultipartR2Upload(
+  env: Env,
+  opts: {
+    key: string;
+    uploadId: string;
+    parts: Array<{ partNumber: number; etag: string }>;
+    size: number;
+    contentType: string;
+  }
+): Promise<string> {
+  if (!opts.key || opts.key.includes('/') || opts.key.includes('..')) {
+    throw new Error('Clave de archivo inválida.');
+  }
+  const mp = env.MEDIA.resumeMultipartUpload(opts.key, opts.uploadId);
+  await mp.complete(opts.parts);
+
+  await env.DB.prepare(
+    `INSERT OR REPLACE INTO media_objects (key, size_bytes, content_type, created_at)
+     VALUES (?, ?, ?, ?)`
+  )
+    .bind(opts.key, Math.max(0, Math.round(opts.size)), opts.contentType || 'video/mp4', new Date().toISOString())
+    .run();
+
+  return `/uploads/${opts.key}`;
+}
+
+export async function abortMultipartR2Upload(
+  env: Env,
+  opts: { key: string; uploadId: string }
+): Promise<void> {
+  if (!opts.key || opts.key.includes('/') || opts.key.includes('..')) return;
+  try {
+    const mp = env.MEDIA.resumeMultipartUpload(opts.key, opts.uploadId);
+    await mp.abort();
+  } catch {
+    // ignore cleanup errors
+  }
 }
 
 /**

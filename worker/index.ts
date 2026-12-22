@@ -14,9 +14,13 @@ import {
   verifyPassword,
 } from './auth';
 import {
+  abortMultipartR2Upload,
   cleanupOrphanMedia,
+  completeMultipartR2Upload,
+  createMultipartR2Upload,
   getStorageUsage,
   uploadFileToR2,
+  uploadMultipartR2Part,
 } from './storage';
 import {
   generateLocalEditorialCopy,
@@ -1678,6 +1682,91 @@ app.delete('/api/comments/:id', requireAuth, async (c) => {
   }
 
   await c.env.DB.prepare(`DELETE FROM comments WHERE id = ?`).bind(id).run();
+  return c.json({ ok: true });
+});
+
+// ==========================================
+// R2 MULTIPART UPLOAD (FOR LARGE REELS UP TO 500 MB AT $0/MONTH)
+// ==========================================
+app.post('/api/upload/multipart/init', requireEditor, async (c) => {
+  const body = await readJsonBody(c);
+  try {
+    const result = await createMultipartR2Upload(c.env, {
+      filename: String(body.filename ?? 'video.mp4'),
+      contentType: String(body.contentType ?? 'video/mp4'),
+      size: Number(body.size ?? 0),
+    });
+    return c.json(result);
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : 'No se pudo iniciar la subida multiparte.' },
+      400
+    );
+  }
+});
+
+app.put('/api/upload/multipart/part', requireEditor, async (c) => {
+  const key = String(c.req.query('key') ?? '').trim();
+  const uploadId = String(c.req.query('uploadId') ?? '').trim();
+  const partNumber = Number(c.req.query('partNumber') ?? 0);
+  if (!key || !uploadId || !Number.isInteger(partNumber) || partNumber < 1) {
+    return c.json({ error: 'Parámetros de parte inválidos.' }, 400);
+  }
+  const bodyStream = c.req.raw.body;
+  if (!bodyStream) {
+    return c.json({ error: 'Bloque de video vacío.' }, 400);
+  }
+  try {
+    const part = await uploadMultipartR2Part(c.env, {
+      key,
+      uploadId,
+      partNumber,
+      body: bodyStream,
+    });
+    return c.json(part);
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : 'Error subiendo bloque del video.' },
+      400
+    );
+  }
+});
+
+app.post('/api/upload/multipart/complete', requireEditor, async (c) => {
+  const body = await readJsonBody(c);
+  const key = String(body.key ?? '').trim();
+  const uploadId = String(body.uploadId ?? '').trim();
+  const size = Number(body.size ?? 0);
+  const contentType = String(body.contentType ?? 'video/mp4');
+  const parts = Array.isArray(body.parts)
+    ? (body.parts as Array<{ partNumber: number; etag: string }>)
+    : [];
+  if (!key || !uploadId || parts.length === 0) {
+    return c.json({ error: 'Faltan partes para completar la subida.' }, 400);
+  }
+  try {
+    const url = await completeMultipartR2Upload(c.env, {
+      key,
+      uploadId,
+      parts,
+      size,
+      contentType,
+    });
+    return c.json({ url });
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : 'No se pudo finalizar la subida del video.' },
+      400
+    );
+  }
+});
+
+app.post('/api/upload/multipart/abort', requireEditor, async (c) => {
+  const body = await readJsonBody(c);
+  await abortMultipartR2Upload(c.env, {
+    key: String(body.key ?? '').trim(),
+    uploadId: String(body.uploadId ?? '').trim(),
+  });
   return c.json({ ok: true });
 });
 
