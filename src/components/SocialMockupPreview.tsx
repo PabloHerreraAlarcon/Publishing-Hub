@@ -75,7 +75,7 @@ function ReelVideoPlayer({ src }: { src: string }) {
         playsInline
         loop
         muted={muted}
-        preload="metadata"
+        preload="auto"
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (v.duration > 0) setProgress((v.currentTime / v.duration) * 100);

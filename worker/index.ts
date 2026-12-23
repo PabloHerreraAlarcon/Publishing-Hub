@@ -397,16 +397,18 @@ app.get('/uploads/:key', requireAuth, async (c) => {
     }
   }
 
+  const MAX_STREAM_CHUNK = 4 * 1024 * 1024; // 4 MB chunks for smooth browser <video> buffering
   let rangeOpt: R2Range | undefined;
   if (rangeHeader && rangeHeader.startsWith('bytes=')) {
     const [startStr, endStr] = rangeHeader.replace('bytes=', '').split('-');
     const offset = startStr ? Number(startStr) : undefined;
     const end = endStr ? Number(endStr) : undefined;
     if (offset !== undefined && !Number.isNaN(offset)) {
-      rangeOpt =
+      const requestedLen =
         end !== undefined && !Number.isNaN(end) && end >= offset
-          ? { offset, length: end - offset + 1 }
-          : { offset };
+          ? Math.min(end - offset + 1, MAX_STREAM_CHUNK)
+          : MAX_STREAM_CHUNK;
+      rangeOpt = { offset, length: requestedLen };
     }
   }
 
