@@ -1,6 +1,21 @@
 import { Play } from 'lucide-react';
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|ogv|ogg)(\?.*)?$/i;
+const R2_CDN_BASE = 'https://pub-8893d641d8824b4997faa7c8fdc8df5e.r2.dev';
+
+export function resolveMediaUrl(url: string): string {
+  if (!url) return '';
+  if (
+    url.startsWith('/uploads/') &&
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    const key = url.slice('/uploads/'.length);
+    return `${R2_CDN_BASE}/${key}`;
+  }
+  return url;
+}
 
 export function isVideoUrl(url: string | undefined | null): boolean {
   if (!url) return false;
@@ -24,18 +39,20 @@ export function MediaRenderer({
   showPlayBadge = true,
   fit = 'cover',
 }: MediaRendererProps) {
+  const resolvedSrc = resolveMediaUrl(src);
+
   if (!isVideoUrl(src)) {
-    return <img src={src} alt={alt} className={className} />;
+    return <img src={resolvedSrc} alt={alt} className={className} />;
   }
 
   if (interactive) {
     return (
       <video
-        key={src}
-        src={src}
+        key={resolvedSrc}
+        src={resolvedSrc}
         controls
         playsInline
-        preload="metadata"
+        preload="auto"
         className={`${className} bg-black ${fit === 'contain' ? 'object-contain' : 'object-cover'}`}
       >
         Tu navegador no soporta la reproducción de este video.
@@ -46,7 +63,7 @@ export function MediaRenderer({
   return (
     <div className="relative h-full w-full bg-zinc-950">
       <video
-        src={`${src}#t=0.1`}
+        src={`${resolvedSrc}#t=0.1`}
         muted
         playsInline
         preload="metadata"

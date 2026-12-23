@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import type { ClientItem, Platform, PostItem } from '../types';
 import { ClientLogo } from './ClientLogo';
-import { MediaRenderer, isVideoUrl } from './MediaRenderer';
+import { MediaRenderer, isVideoUrl, resolveMediaUrl } from './MediaRenderer';
 import { PlatformIcon } from './Badges';
 
 interface SocialMockupPreviewProps {
@@ -35,15 +35,16 @@ interface SocialMockupPreviewProps {
 }
 
 function ReelVideoPlayer({ src }: { src: string }) {
+  const resolvedSrc = resolveMediaUrl(src);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     setPlaying(false);
-    setProgress(0);
-  }, [src]);
+    if (barRef.current) barRef.current.style.width = '0%';
+  }, [resolvedSrc]);
 
   const togglePlay = () => {
     const v = videoRef.current;
@@ -71,14 +72,16 @@ function ReelVideoPlayer({ src }: { src: string }) {
     >
       <video
         ref={videoRef}
-        src={src}
+        src={resolvedSrc}
         playsInline
         loop
         muted={muted}
         preload="auto"
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
-          if (v.duration > 0) setProgress((v.currentTime / v.duration) * 100);
+          if (v.duration > 0 && barRef.current) {
+            barRef.current.style.width = `${(v.currentTime / v.duration) * 100}%`;
+          }
         }}
         onEnded={() => setPlaying(false)}
         className="h-full w-full object-contain bg-black"
@@ -103,8 +106,9 @@ function ReelVideoPlayer({ src }: { src: string }) {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2.5px] bg-white/25">
         <div
-          className="h-full bg-white transition-[width] duration-150"
-          style={{ width: `${progress}%` }}
+          ref={barRef}
+          className="h-full bg-white"
+          style={{ width: '0%' }}
         />
       </div>
     </div>

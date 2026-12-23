@@ -60,7 +60,7 @@ function sanitizeFileKey(originalName: string, contentType: string): string {
       .replace(/^-|-$/g, '')
       .slice(0, 32) || 'pieza';
 
-  return `${Date.now()}-${safeBase}-${randomHex(3)}${ext}`;
+  return `${Date.now()}-${safeBase}-${randomHex(8)}${ext}`;
 }
 
 export async function uploadFileToR2(env: Env, file: File): Promise<string> {
