@@ -186,9 +186,18 @@ export function ManagerDashboardPage({
     };
   }, [monthPosts]);
 
+  const reviewList = useMemo(() => {
+    const base = view === 'calendar' ? calendarPosts : filteredPosts;
+    return [...base].sort((a, b) =>
+      `${a.scheduled_date} ${a.scheduled_time}`.localeCompare(
+        `${b.scheduled_date} ${b.scheduled_time}`
+      )
+    );
+  }, [view, calendarPosts, filteredPosts]);
+
   const reviewIndex = useMemo(
-    () => filteredPosts.findIndex((p) => p.id === reviewPostId),
-    [filteredPosts, reviewPostId]
+    () => reviewList.findIndex((p) => p.id === reviewPostId),
+    [reviewList, reviewPostId]
   );
 
   const reviewPost = useMemo(
@@ -1090,15 +1099,15 @@ export function ManagerDashboardPage({
           currentUser={user}
           mode="manager"
           currentIndex={reviewIndex >= 0 ? reviewIndex : undefined}
-          totalCount={filteredPosts.length > 1 ? filteredPosts.length : undefined}
+          totalCount={reviewList.length > 1 ? reviewList.length : undefined}
           onPrevPost={
             reviewIndex > 0
-              ? () => setReviewPostId(filteredPosts[reviewIndex - 1].id)
+              ? () => setReviewPostId(reviewList[reviewIndex - 1].id)
               : undefined
           }
           onNextPost={
-            reviewIndex >= 0 && reviewIndex < filteredPosts.length - 1
-              ? () => setReviewPostId(filteredPosts[reviewIndex + 1].id)
+            reviewIndex >= 0 && reviewIndex < reviewList.length - 1
+              ? () => setReviewPostId(reviewList[reviewIndex + 1].id)
               : undefined
           }
           onClose={() => setReviewPostId(null)}
