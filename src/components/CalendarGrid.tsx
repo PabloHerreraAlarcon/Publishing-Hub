@@ -476,10 +476,10 @@ export function CalendarGrid({
                                 e.stopPropagation();
                                 onSelectPost(post);
                               }}
-                              className={`surface-interactive group/card w-full overflow-hidden rounded-xl border text-left shadow-2xs transition-all hover:border-zinc-300 dark:bg-zinc-900/95 dark:hover:border-zinc-700 ${
+                              className={`surface-interactive group/card w-full overflow-hidden rounded-xl border text-left shadow-2xs transition-all hover:border-zinc-300 dark:hover:border-zinc-700 ${
                                 post.hidden_from_client
-                                  ? 'border-dashed border-zinc-300 bg-zinc-50/90 opacity-80 dark:border-zinc-700'
-                                  : 'border-zinc-200/85 bg-white dark:border-zinc-800'
+                                  ? 'border-dashed border-zinc-400/90 bg-zinc-100/85 dark:border-zinc-600 dark:bg-zinc-900/70'
+                                  : 'border-zinc-200/85 bg-white dark:border-zinc-800 dark:bg-zinc-900/95'
                               } ${
                                 canDrag ? 'cursor-grab active:cursor-grabbing' : ''
                               } ${draggingPostId === post.id ? 'scale-[0.97] opacity-45' : ''}`}
@@ -489,15 +489,17 @@ export function CalendarGrid({
                                   <MediaRenderer
                                     src={post.image_url}
                                     alt={post.title}
-                                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105"
+                                    className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105 ${
+                                      post.hidden_from_client ? 'grayscale-[65%] opacity-70' : ''
+                                    }`}
                                   />
                                   {post.hidden_from_client && (
                                     <span
-                                      title="Oculta para el cliente"
-                                      className="absolute top-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-md bg-zinc-950/75 px-1.5 py-0.5 text-[9px] font-semibold text-white backdrop-blur-xs"
+                                      title="Oculta para el cliente (solo visible para tu equipo)"
+                                      className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-md bg-zinc-900/85 px-1.5 py-0.5 text-[9.5px] font-semibold tracking-tight text-white shadow-xs backdrop-blur-xs"
                                     >
                                       <EyeOff className="h-2.5 w-2.5" />
-                                      Oculta
+                                      Solo equipo
                                     </span>
                                   )}
                                   <span
