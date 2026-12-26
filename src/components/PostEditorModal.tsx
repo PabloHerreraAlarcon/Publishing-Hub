@@ -83,6 +83,9 @@ export function PostEditorModal({
   const [pillar, setPillar] = useState(initialPost?.pillar ?? 'Educativo');
   const [status, setStatus] = useState<PostStatus>(initialPost?.status ?? 'pending');
   const [autoPublish, setAutoPublish] = useState<boolean>(initialPost?.auto_publish !== false);
+  const [hiddenFromClient, setHiddenFromClient] = useState<boolean>(
+    Boolean(initialPost?.hidden_from_client)
+  );
   const [copy, setCopy] = useState(initialPost?.copy ?? '');
   const [hashtags, setHashtags] = useState(initialPost?.hashtags ?? '');
   const [mediaUrls, setMediaUrls] = useState<string[]>(initialSlides);
@@ -267,6 +270,7 @@ export function PostEditorModal({
         pillar: pillar.trim() || 'Contenido',
         status,
         auto_publish: autoPublish,
+        hidden_from_client: hiddenFromClient,
         copy,
         hashtags: hashtags.trim(),
         image_url: mediaUrls[0] ?? '',
@@ -627,6 +631,24 @@ export function PostEditorModal({
                   type="checkbox"
                   checked={autoPublish}
                   onChange={(e) => setAutoPublish(e.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-zinc-900 dark:accent-white"
+                />
+              </label>
+
+              {/* Hide from client toggle */}
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/50">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    Ocultar al cliente
+                  </p>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Solo visible para tu equipo. Útil para adelantar trabajo sin mostrarlo aún en el portal del cliente.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={hiddenFromClient}
+                  onChange={(e) => setHiddenFromClient(e.target.checked)}
                   className="h-4 w-4 shrink-0 accent-zinc-900 dark:accent-white"
                 />
               </label>

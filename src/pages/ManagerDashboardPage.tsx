@@ -1133,6 +1133,23 @@ export function ManagerDashboardPage({
               onToast('error', err instanceof Error ? err.message : 'No se pudo limpiar el registro.');
             }
           }}
+          onToggleHidden={async (post, hidden) => {
+            try {
+              const updated = await api.updatePost(post.id, { hidden_from_client: hidden });
+              setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+              onToast(
+                'success',
+                hidden
+                  ? 'Publicación oculta para el cliente.'
+                  : 'Publicación visible nuevamente para el cliente.'
+              );
+            } catch (err) {
+              onToast(
+                'error',
+                err instanceof Error ? err.message : 'No se pudo cambiar la visibilidad.'
+              );
+            }
+          }}
         />
       )}
 

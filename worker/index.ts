@@ -149,6 +149,7 @@ function hydratePostRow(
     image_url,
     media_urls,
     auto_publish: row.auto_publish !== 0,
+    hidden_from_client: Boolean(row.hidden_from_client),
     comments: comments.map((c) => ({
       ...c,
       resolved: Boolean(c.resolved),
@@ -173,10 +174,16 @@ async function getConnectedPlatforms(db: D1Database, clientId: string): Promise<
   return (results ?? []).map((r) => r.platform);
 }
 
-async function getPostsWithComments(db: D1Database, clientId: string) {
+async function getPostsWithComments(
+  db: D1Database,
+  clientId: string,
+  excludeHidden = false
+) {
   const { results: posts } = await db
     .prepare(
-      `SELECT * FROM posts WHERE client_id = ? ORDER BY scheduled_date ASC, scheduled_time ASC, created_at ASC`
+      excludeHidden
+        ? `SELECT * FROM posts WHERE client_id = ? AND COALESCE(hidden_from_client, 0) = 0 ORDER BY scheduled_date ASC, scheduled_time ASC, created_at ASC`
+        : `SELECT * FROM posts WHERE client_id = ? ORDER BY scheduled_date ASC, scheduled_time ASC, created_at ASC`
     )
     .bind(clientId)
     .all<Record<string, unknown>>();
@@ -1141,7 +1148,7 @@ app.get('/api/portal/:shareToken', requireAuth, async (c) => {
 
   const [stats, posts, connected_platforms] = await Promise.all([
     getClientStats(c.env.DB, clientId),
-    getPostsWithComments(c.env.DB, clientId),
+    getPostsWithComments(c.env.DB, clientId, true),
     getConnectedPlatforms(c.env.DB, clientId),
   ]);
 
@@ -1201,12 +1208,13 @@ app.post('/api/clients/:clientId/posts', requireEditor, async (c) => {
   const id = `post_${randomHex(5)}`;
   const now = new Date().toISOString();
   const autoPublishInt = body.auto_publish === false || body.auto_publish === 0 ? 0 : 1;
+  const hiddenInt = body.hidden_from_client === true || body.hidden_from_client === 1 ? 1 : 0;
 
   await c.env.DB.prepare(
     `INSERT INTO posts (
       id, client_id, title, scheduled_date, scheduled_time, platform, platforms, format,
-      pillar, copy, hashtags, image_url, media_urls, status, auto_publish, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      pillar, copy, hashtags, image_url, media_urls, status, auto_publish, hidden_from_client, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       id,
@@ -1224,6 +1232,7 @@ app.post('/api/clients/:clientId/posts', requireEditor, async (c) => {
       JSON.stringify(normalizedMedia),
       String(body.status ?? 'pending').trim(),
       autoPublishInt,
+      hiddenInt,
       now,
       now
     )
@@ -1299,12 +1308,20 @@ app.patch('/api/posts/:id', requireEditor, async (c) => {
       : existing.auto_publish === 0
         ? 0
         : 1;
+  const nextHidden =
+    body.hidden_from_client !== undefined
+      ? body.hidden_from_client
+        ? 1
+        : 0
+      : existing.hidden_from_client
+        ? 1
+        : 0;
 
   await c.env.DB.prepare(
     `UPDATE posts SET
       title = ?, scheduled_date = ?, scheduled_time = ?, platform = ?, platforms = ?, format = ?,
       pillar = ?, copy = ?, hashtags = ?, image_url = ?, media_urls = ?, status = ?, auto_publish = ?,
-      status_updated_by = ?, status_updated_at = ?, updated_at = ?
+      hidden_from_client = ?, status_updated_by = ?, status_updated_at = ?, updated_at = ?
      WHERE id = ?`
   )
     .bind(
@@ -1321,6 +1338,7 @@ app.patch('/api/posts/:id', requireEditor, async (c) => {
       JSON.stringify(nextMedia),
       nextValues.status.trim(),
       nextAutoPublish,
+      nextHidden,
       nextUpdatedBy,
       nextUpdatedAt,
       now,

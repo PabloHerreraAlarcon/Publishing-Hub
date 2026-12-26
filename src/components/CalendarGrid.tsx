@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, MessageCircle, Layers, ChevronRight } from 'lucide-react';
+import { Plus, MessageCircle, Layers, ChevronRight, EyeOff } from 'lucide-react';
 import type { PostItem } from '../types';
 import {
   PLATFORM_CONFIG,
@@ -476,7 +476,11 @@ export function CalendarGrid({
                                 e.stopPropagation();
                                 onSelectPost(post);
                               }}
-                              className={`surface-interactive group/card w-full overflow-hidden rounded-xl border border-zinc-200/85 bg-white text-left shadow-2xs transition-all hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/95 dark:hover:border-zinc-700 ${
+                              className={`surface-interactive group/card w-full overflow-hidden rounded-xl border text-left shadow-2xs transition-all hover:border-zinc-300 dark:bg-zinc-900/95 dark:hover:border-zinc-700 ${
+                                post.hidden_from_client
+                                  ? 'border-dashed border-zinc-300 bg-zinc-50/90 opacity-80 dark:border-zinc-700'
+                                  : 'border-zinc-200/85 bg-white dark:border-zinc-800'
+                              } ${
                                 canDrag ? 'cursor-grab active:cursor-grabbing' : ''
                               } ${draggingPostId === post.id ? 'scale-[0.97] opacity-45' : ''}`}
                             >
@@ -487,6 +491,15 @@ export function CalendarGrid({
                                     alt={post.title}
                                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105"
                                   />
+                                  {post.hidden_from_client && (
+                                    <span
+                                      title="Oculta para el cliente"
+                                      className="absolute top-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-md bg-zinc-950/75 px-1.5 py-0.5 text-[9px] font-semibold text-white backdrop-blur-xs"
+                                    >
+                                      <EyeOff className="h-2.5 w-2.5" />
+                                      Oculta
+                                    </span>
+                                  )}
                                   <span
                                     className={`absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white/95 shadow-xs dark:ring-zinc-900 ${statusCfg.dot}`}
                                     title={statusCfg.label}

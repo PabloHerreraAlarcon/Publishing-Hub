@@ -102,6 +102,7 @@ export interface PostItem {
   media_urls: string[];
   status: PostStatus;
   auto_publish?: boolean;
+  hidden_from_client?: boolean;
   status_updated_by?: string;
   status_updated_at?: string;
   created_at: string;
