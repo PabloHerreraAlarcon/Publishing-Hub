@@ -248,8 +248,39 @@ export function ReviewModal({
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-fade-in flex h-[94dvh] w-full max-w-[1140px] flex-col overflow-hidden rounded-t-3xl border border-zinc-200/85 bg-white shadow-2xl shadow-zinc-950/20 dark:border-zinc-800 dark:bg-[#111318] sm:h-auto sm:max-h-[92vh] sm:rounded-3xl"
+        className={`animate-fade-in flex h-[94dvh] w-full max-w-[1140px] flex-col overflow-hidden rounded-t-3xl border bg-white shadow-2xl shadow-zinc-950/20 dark:bg-[#111318] sm:h-auto sm:max-h-[92vh] sm:rounded-3xl ${
+          mode === 'manager' && post.hidden_from_client
+            ? 'border-zinc-900/40 ring-2 ring-zinc-900/15 dark:border-zinc-500/50 dark:ring-zinc-400/20'
+            : 'border-zinc-200/85 dark:border-zinc-800'
+        }`}
       >
+        {mode === 'manager' && post.hidden_from_client && (
+          <div className="flex shrink-0 items-center justify-between gap-3 bg-zinc-900 px-5 py-2 text-[11.5px] font-medium text-zinc-200 dark:bg-zinc-800">
+            <span className="inline-flex items-center gap-2">
+              <EyeOff className="h-3.5 w-3.5 text-zinc-400" />
+              <span>
+                <strong className="font-semibold text-white">Borrador interno</strong> · Oculta para el cliente
+              </span>
+            </span>
+            {onToggleHidden && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await onToggleHidden(post, false);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className="rounded-md bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+              >
+                Mostrar al cliente
+              </button>
+            )}
+          </div>
+        )}
         {/* MOBILE-ONLY STICKY HEADER: Status, Stepper, Always-Visible Admin Actions & Clean Close */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200/80 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-[#111318] lg:hidden">
           <div className="flex min-w-0 items-center gap-2">
@@ -331,7 +362,13 @@ export function ReviewModal({
         {/* UNIFIED MOBILE SCROLL / DESKTOP SPLIT-SCREEN */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
           {/* LEFT PANE: Visual Studio Preview */}
-          <div className="relative flex shrink-0 flex-col bg-[#F3F2EE] dark:bg-[#0B0C0F] lg:w-[50%] lg:shrink lg:overflow-hidden lg:border-r lg:border-zinc-200/75 dark:lg:border-zinc-800/80">
+          <div
+            className={`relative flex shrink-0 flex-col transition-colors lg:w-[50%] lg:shrink lg:overflow-hidden lg:border-r lg:border-zinc-200/75 dark:lg:border-zinc-800/80 ${
+              mode === 'manager' && post.hidden_from_client
+                ? 'bg-zinc-200/75 dark:bg-[#090b10]'
+                : 'bg-[#F3F2EE] dark:bg-[#0B0C0F]'
+            }`}
+          >
             {/* Clean Studio Top Bar */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-200/65 px-4 py-2.5 dark:border-zinc-800/70 lg:h-14 lg:flex-nowrap lg:px-5 lg:py-0">
               <div className="inline-flex shrink-0 rounded-xl border border-zinc-200/80 bg-white/90 p-0.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
