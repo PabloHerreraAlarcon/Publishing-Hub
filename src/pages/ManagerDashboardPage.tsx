@@ -82,6 +82,7 @@ export function ManagerDashboardPage({
   const [editingPost, setEditingPost] = useState<PostItem | null>(null);
   const [showPostModal, setShowPostModal] = useState(false);
   const [quickCreateDate, setQuickCreateDate] = useState<string | undefined>(undefined);
+  const [quickCreateFiles, setQuickCreateFiles] = useState<File[] | undefined>(undefined);
   const [clientModalMode, setClientModalMode] = useState<'create' | 'edit' | null>(null);
   const [showAiModal, setShowAiModal] = useState(false);
   const [showUsersModal, setShowUsersModal] = useState(false);
@@ -958,6 +959,13 @@ export function ManagerDashboardPage({
                   onQuickCreateDate={(isoDate) => {
                     setEditingPost(null);
                     setQuickCreateDate(isoDate);
+                    setQuickCreateFiles(undefined);
+                    setShowPostModal(true);
+                  }}
+                  onDropFilesDate={(isoDate, files) => {
+                    setEditingPost(null);
+                    setQuickCreateDate(isoDate);
+                    setQuickCreateFiles(files);
                     setShowPostModal(true);
                   }}
                   onMovePostDate={async (post, targetIsoDate) => {
@@ -1106,9 +1114,11 @@ export function ManagerDashboardPage({
           clientName={activeClient.name}
           initialPost={editingPost}
           defaultDate={quickCreateDate}
+          initialFiles={quickCreateFiles}
           onClose={() => {
             setShowPostModal(false);
             setEditingPost(null);
+            setQuickCreateFiles(undefined);
           }}
           onOpenAiSettings={() => setShowAiModal(true)}
           aiConfigVersion={aiConfigVersion}

@@ -24,6 +24,7 @@ interface PostEditorModalProps {
   clientName?: string;
   initialPost?: PostItem | null;
   defaultDate?: string;
+  initialFiles?: File[];
   onClose: () => void;
   onSaved: (post: PostItem, isNew: boolean) => void;
   onOpenAiSettings?: () => void;
@@ -49,6 +50,7 @@ export function PostEditorModal({
   clientName,
   initialPost,
   defaultDate,
+  initialFiles,
   onClose,
   onSaved,
   onOpenAiSettings,
@@ -88,6 +90,7 @@ export function PostEditorModal({
 
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const initialFilesProcessedRef = useRef(false);
   const [saving, setSaving] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [draggedSlideIdx, setDraggedSlideIdx] = useState<number | null>(null);
@@ -237,6 +240,13 @@ export function PostEditorModal({
       return next;
     });
   };
+
+  useEffect(() => {
+    if (initialFiles && initialFiles.length > 0 && !initialFilesProcessedRef.current) {
+      initialFilesProcessedRef.current = true;
+      handleFiles(initialFiles);
+    }
+  }, [initialFiles]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

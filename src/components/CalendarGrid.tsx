@@ -18,6 +18,7 @@ interface CalendarGridProps {
   isManager?: boolean;
   onSelectPost: (post: PostItem) => void;
   onQuickCreateDate?: (isoDate: string) => void;
+  onDropFilesDate?: (isoDate: string, files: File[]) => void;
   onMovePostDate?: (post: PostItem, targetIsoDate: string) => Promise<void> | void;
 }
 
@@ -28,6 +29,7 @@ export function CalendarGrid({
   isManager = false,
   onSelectPost,
   onQuickCreateDate,
+  onDropFilesDate,
   onMovePostDate,
 }: CalendarGridProps) {
   const [selectedMobileDate, setSelectedMobileDate] = useState<string | null>(null);
@@ -35,6 +37,7 @@ export function CalendarGrid({
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
 
   const canDrag = isManager && Boolean(onMovePostDate);
+  const canDropFiles = isManager && Boolean(onDropFilesDate);
 
   useEffect(() => {
     setSelectedMobileDate(null);
@@ -321,19 +324,40 @@ export function CalendarGrid({
                   }
                 }}
                 onDragOver={(e) => {
-                  if (!canDrag || !cell.isoDate) return;
+                  if (!cell.isoDate) return;
+                  const hasFiles = e.dataTransfer.types.includes('Files');
+                  if (hasFiles && canDropFiles) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'copy';
+                    if (dragOverDate !== cell.isoDate) setDragOverDate(cell.isoDate);
+                    return;
+                  }
+                  if (!canDrag) return;
                   e.preventDefault();
                   e.dataTransfer.dropEffect = 'move';
                   if (dragOverDate !== cell.isoDate) setDragOverDate(cell.isoDate);
                 }}
                 onDragLeave={(e) => {
-                  if (!canDrag || !cell.isoDate) return;
+                  if ((!canDrag && !canDropFiles) || !cell.isoDate) return;
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
                     setDragOverDate((prev) => (prev === cell.isoDate ? null : prev));
                   }
                 }}
                 onDrop={(e) => {
-                  if (!canDrag || !cell.isoDate || !onMovePostDate) return;
+                  if (!cell.isoDate) return;
+                  const droppedFiles = e.dataTransfer.files
+                    ? Array.from(e.dataTransfer.files).filter(
+                        (f) => f.type.startsWith('image/') || f.type.startsWith('video/')
+                      )
+                    : [];
+                  if (droppedFiles.length > 0 && canDropFiles && onDropFilesDate) {
+                    e.preventDefault();
+                    setDragOverDate(null);
+                    setDraggingPostId(null);
+                    onDropFilesDate(cell.isoDate, droppedFiles);
+                    return;
+                  }
+                  if (!canDrag || !onMovePostDate) return;
                   e.preventDefault();
                   const postId = e.dataTransfer.getData('text/plain') || draggingPostId;
                   setDragOverDate(null);
