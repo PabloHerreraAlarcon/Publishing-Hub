@@ -100,6 +100,30 @@ export function ClientPortalPage({
     });
   }, [posts, activeMonth]);
 
+  const calendarPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return posts.filter((p) => {
+      if (statusFilter === 'approved') {
+        if (p.status !== 'approved' && p.status !== 'published') return false;
+      } else if (statusFilter !== 'all' && p.status !== statusFilter) {
+        return false;
+      }
+      if (platformFilter !== 'all') {
+        const list = p.platforms?.length ? p.platforms : [p.platform];
+        if (!list.includes(platformFilter)) return false;
+      }
+      if (
+        q &&
+        !p.title.toLowerCase().includes(q) &&
+        !p.copy.toLowerCase().includes(q) &&
+        !p.pillar.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [posts, statusFilter, platformFilter, searchQuery]);
+
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return monthPosts.filter((p) => {
@@ -153,9 +177,18 @@ export function ClientPortalPage({
     );
   }, [monthPosts]);
 
+  const reviewList = useMemo(() => {
+    const base = view === 'calendar' ? calendarPosts : filteredPosts;
+    return [...base].sort((a, b) =>
+      `${a.scheduled_date} ${a.scheduled_time}`.localeCompare(
+        `${b.scheduled_date} ${b.scheduled_time}`
+      )
+    );
+  }, [view, calendarPosts, filteredPosts]);
+
   const selectedIndex = useMemo(
-    () => filteredPosts.findIndex((p) => p.id === selectedPostId),
-    [filteredPosts, selectedPostId]
+    () => reviewList.findIndex((p) => p.id === selectedPostId),
+    [reviewList, selectedPostId]
   );
 
   const selectedPost = useMemo(
@@ -879,7 +912,7 @@ export function ClientPortalPage({
               <CalendarGrid
                 year={activeMonth.year}
                 month={activeMonth.month}
-                posts={filteredPosts}
+                posts={calendarPosts}
                 onSelectPost={(p) => setSelectedPostId(p.id)}
               />
             )}
@@ -923,15 +956,15 @@ export function ClientPortalPage({
           currentUser={user}
           mode="client"
           currentIndex={selectedIndex >= 0 ? selectedIndex : undefined}
-          totalCount={filteredPosts.length > 1 ? filteredPosts.length : undefined}
+          totalCount={reviewList.length > 1 ? reviewList.length : undefined}
           onPrevPost={
             selectedIndex > 0
-              ? () => setSelectedPostId(filteredPosts[selectedIndex - 1].id)
+              ? () => setSelectedPostId(reviewList[selectedIndex - 1].id)
               : undefined
           }
           onNextPost={
-            selectedIndex >= 0 && selectedIndex < filteredPosts.length - 1
-              ? () => setSelectedPostId(filteredPosts[selectedIndex + 1].id)
+            selectedIndex >= 0 && selectedIndex < reviewList.length - 1
+              ? () => setSelectedPostId(reviewList[selectedIndex + 1].id)
               : undefined
           }
           onClose={() => setSelectedPostId(null)}
