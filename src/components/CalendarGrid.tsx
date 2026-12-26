@@ -48,30 +48,50 @@ export function CalendarGrid({
   // Monday = 0 ... Sunday = 6
   const startOffset = (firstDay.getDay() + 6) % 7;
 
-  const cells: Array<{ day: number | null; isoDate?: string }> = [];
-  for (let i = 0; i < startOffset; i++) {
-    cells.push({ day: null });
+  const toISO = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  const cells: Array<{
+    day: number;
+    isoDate: string;
+    isOutsideMonth: boolean;
+    outsideMonthLabel?: string;
+  }> = [];
+
+  for (let i = startOffset - 1; i >= 0; i--) {
+    const d = new Date(year, month - 1, -i);
+    cells.push({
+      day: d.getDate(),
+      isoDate: toISO(d),
+      isOutsideMonth: true,
+      outsideMonthLabel: SHORT_MONTHS[d.getMonth()],
+    });
   }
   for (let d = 1; d <= daysInMonth; d++) {
     const isoDate = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    cells.push({ day: d, isoDate });
+    cells.push({ day: d, isoDate, isOutsideMonth: false });
   }
+  let nextDay = 1;
   while (cells.length % 7 !== 0) {
-    cells.push({ day: null });
+    const d = new Date(year, month, nextDay++);
+    cells.push({
+      day: d.getDate(),
+      isoDate: toISO(d),
+      isOutsideMonth: true,
+      outsideMonthLabel: SHORT_MONTHS[d.getMonth()],
+    });
   }
 
   const postsByDate = useMemo(() => {
     const map = new Map<string, PostItem[]>();
     for (const post of posts) {
-      const { year: py, month: pm } = parseISODate(post.scheduled_date);
-      if (py === year && pm === month) {
-        const list = map.get(post.scheduled_date) ?? [];
-        list.push(post);
-        map.set(post.scheduled_date, list);
-      }
+      const list = map.get(post.scheduled_date) ?? [];
+      list.push(post);
+      map.set(post.scheduled_date, list);
     }
     return map;
-  }, [posts, year, month]);
+  }, [posts]);
 
   const monthPostsSorted = useMemo(() => {
     return posts
@@ -114,7 +134,7 @@ export function CalendarGrid({
           {/* Compact 7-column tap grid */}
           <div className="grid grid-cols-7 gap-y-1">
             {cells.map((cell, idx) => {
-              if (cell.day === null || !cell.isoDate) {
+              if (cell.isOutsideMonth) {
                 return <div key={`m-empty-${idx}`} className="h-11" />;
               }
               const dayPosts = postsByDate.get(cell.isoDate) ?? [];
@@ -369,26 +389,27 @@ export function CalendarGrid({
                   }
                 }}
                 className={`group relative flex min-h-[124px] flex-col border-b border-r border-zinc-200/55 p-2.5 transition-colors duration-200 dark:border-zinc-800/65 ${
-                  cell.day === null
-                    ? 'flex bg-zinc-50/45 dark:bg-zinc-950/30'
-                    : isDropTarget
-                      ? 'bg-indigo-50/75 ring-2 ring-inset ring-indigo-500/70 dark:bg-indigo-500/15 dark:ring-indigo-400/70'
+                  isDropTarget
+                    ? 'bg-indigo-50/75 ring-2 ring-inset ring-indigo-500/70 dark:bg-indigo-500/15 dark:ring-indigo-400/70'
+                    : cell.isOutsideMonth
+                      ? 'bg-zinc-50/60 hover:bg-zinc-100/60 dark:bg-zinc-950/35 dark:hover:bg-zinc-900/45'
                       : isWeekend
                         ? 'bg-zinc-50/30 hover:bg-zinc-100/55 dark:bg-zinc-900/15 dark:hover:bg-zinc-900/45'
                         : 'bg-white hover:bg-zinc-50/80 dark:bg-[#12141a] dark:hover:bg-zinc-900/45'
                 } ${isClickableDay ? 'cursor-pointer' : ''}`}
               >
-                {cell.day !== null && (
-                  <>
+                <>
                     <div className="mb-2 flex items-center justify-between">
                       <span
-                        className={`font-mono-num inline-flex h-6 w-6 items-center justify-center rounded-full text-[11.5px] font-medium transition-colors ${
+                        className={`font-mono-num inline-flex items-center justify-center rounded-full text-[11.5px] font-medium transition-colors ${
                           isToday
-                            ? 'brand-solid font-semibold shadow-xs'
-                            : 'text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-zinc-100'
+                            ? 'brand-solid h-6 w-6 font-semibold shadow-xs'
+                            : cell.isOutsideMonth
+                              ? 'px-1 text-zinc-400/80 group-hover:text-zinc-700 dark:text-zinc-600 dark:group-hover:text-zinc-300'
+                              : 'h-6 w-6 text-zinc-400 group-hover:text-zinc-900 dark:text-zinc-500 dark:group-hover:text-zinc-100'
                         }`}
                       >
-                        {cell.day}
+                        {cell.isOutsideMonth ? `${cell.day} ${cell.outsideMonthLabel}` : cell.day}
                       </span>
 
                       {isDropTarget ? (
@@ -525,7 +546,6 @@ export function CalendarGrid({
                       </div>
                     )}
                   </>
-                )}
               </div>
             );
           })}

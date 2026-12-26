@@ -137,6 +137,26 @@ export function ManagerDashboardPage({
     });
   }, [posts, activeMonth]);
 
+  const calendarPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return posts.filter((p) => {
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (platformFilter !== 'all') {
+        const list = p.platforms?.length ? p.platforms : [p.platform];
+        if (!list.includes(platformFilter)) return false;
+      }
+      if (
+        q &&
+        !p.title.toLowerCase().includes(q) &&
+        !p.copy.toLowerCase().includes(q) &&
+        !p.pillar.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [posts, statusFilter, platformFilter, searchQuery]);
+
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return monthPosts.filter((p) => {
@@ -953,7 +973,7 @@ export function ManagerDashboardPage({
                 <CalendarGrid
                   year={activeMonth.year}
                   month={activeMonth.month}
-                  posts={filteredPosts}
+                  posts={calendarPosts}
                   isManager
                   onSelectPost={(p) => setReviewPostId(p.id)}
                   onQuickCreateDate={(isoDate) => {
