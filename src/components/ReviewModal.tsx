@@ -118,20 +118,27 @@ export function ReviewModal({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      const targetTag = (e.target as HTMLElement | null)?.tagName;
-      const isTyping = targetTag === 'INPUT' || targetTag === 'TEXTAREA';
-      if (!isTyping && hasCarousel) {
-        if (e.key === 'ArrowRight') {
-          setSlideIndex((i) => Math.min(slides.length - 1, i + 1));
-        } else if (e.key === 'ArrowLeft') {
-          setSlideIndex((i) => Math.max(0, i - 1));
-        }
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      const el = e.target as HTMLElement | null;
+      const targetTag = el?.tagName;
+      const isTyping =
+        targetTag === 'INPUT' || targetTag === 'TEXTAREA' || Boolean(el?.isContentEditable);
+      if (isTyping) return;
+
+      if (e.key === 'ArrowRight' && onNextPost) {
+        e.preventDefault();
+        onNextPost();
+      } else if (e.key === 'ArrowLeft' && onPrevPost) {
+        e.preventDefault();
+        onPrevPost();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, hasCarousel, slides.length]);
+  }, [onClose, onPrevPost, onNextPost]);
 
   const currentSlideUrl = slides[slideIndex] ?? '';
   const hasCopyOrHashtags = Boolean(post.copy?.trim() || post.hashtags?.trim());
@@ -214,9 +221,27 @@ export function ReviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-5 lg:gap-4"
       onClick={onClose}
     >
+      {/* Floating Left Navigation Arrow (Desktop) */}
+      <div className="hidden w-11 shrink-0 items-center justify-center lg:flex">
+        {onPrevPost && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onPrevPost();
+            }}
+            title="Publicación anterior (←)"
+            aria-label="Publicación anterior"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/90 text-zinc-700 shadow-lg backdrop-blur-md transition-all duration-150 hover:scale-105 hover:bg-white hover:text-zinc-950 active:scale-95 dark:border-zinc-700/80 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        )}
+      </div>
+
       <div
         onClick={(e) => e.stopPropagation()}
         className="animate-fade-in flex h-[94dvh] w-full max-w-[1140px] flex-col overflow-hidden rounded-t-3xl border border-zinc-200/85 bg-white shadow-2xl shadow-zinc-950/20 dark:border-zinc-800 dark:bg-[#111318] sm:h-auto sm:max-h-[92vh] sm:rounded-3xl"
@@ -1192,6 +1217,24 @@ export function ReviewModal({
           </div>
         </div>
         </div>
+      </div>
+
+      {/* Floating Right Navigation Arrow (Desktop) */}
+      <div className="hidden w-11 shrink-0 items-center justify-center lg:flex">
+        {onNextPost && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onNextPost();
+            }}
+            title="Siguiente publicación (→)"
+            aria-label="Siguiente publicación"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/90 text-zinc-700 shadow-lg backdrop-blur-md transition-all duration-150 hover:scale-105 hover:bg-white hover:text-zinc-950 active:scale-95 dark:border-zinc-700/80 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        )}
       </div>
     </div>
   );
