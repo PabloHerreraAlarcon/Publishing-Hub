@@ -22,10 +22,14 @@ import {
   X,
   BarChart3,
   MessageCircle,
+  Download,
+  Loader2,
+  FolderArchive,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { ClientItem, Platform, PostItem, PostStatus } from '../types';
 import { api } from '../lib/api';
+import { downloadMonthAsZip, downloadPostsOneByOne } from '../lib/exportMonthZip';
 import { MONTHS_ES, parseISODate } from '../lib/format';
 import { getBrandThemeStyle } from '../lib/brandTheme';
 import { CalendarGrid } from '../components/CalendarGrid';
@@ -78,6 +82,8 @@ export function ManagerDashboardPage({
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [showWhatsAppMenu, setShowWhatsAppMenu] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [exportProgress, setExportProgress] = useState<string | null>(null);
   const [reviewPostId, setReviewPostId] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<PostItem | null>(null);
   const [showPostModal, setShowPostModal] = useState(false);
@@ -882,6 +888,110 @@ export function ManagerDashboardPage({
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
+                </div>
+
+                {/* Export Month Material (ZIP or 1-by-1) */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    disabled={Boolean(exportProgress) || monthPosts.length === 0}
+                    onClick={() => setShowExportMenu((v) => !v)}
+                    title="Descargar material del mes seleccionado"
+                    className="inline-flex h-[38px] items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-45 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    {exportProgress ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>{exportProgress}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Descargar mes</span>
+                      </>
+                    )}
+                  </button>
+
+                  {showExportMenu && !exportProgress && activeClient && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-20"
+                        onClick={() => setShowExportMenu(false)}
+                      />
+                      <div className="animate-fade-in absolute left-0 z-30 mt-1.5 w-60 overflow-hidden rounded-2xl border border-zinc-200/90 bg-white p-1.5 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setShowExportMenu(false);
+                            setExportProgress('Preparando ZIP...');
+                            try {
+                              const count = await downloadMonthAsZip({
+                                clientName: activeClient.name,
+                                year: activeMonth.year,
+                                month: activeMonth.month,
+                                posts: monthPosts,
+                                onProgress: setExportProgress,
+                              });
+                              onToast(
+                                'success',
+                                `ZIP descargado con ${monthPosts.length} publicación(es) y ${count} archivo(s).`
+                              );
+                            } catch (err) {
+                              onToast(
+                                'error',
+                                err instanceof Error ? err.message : 'No se pudo generar el ZIP.'
+                              );
+                            } finally {
+                              setExportProgress(null);
+                            }
+                          }}
+                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                        >
+                          <FolderArchive className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
+                          <div>
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                              Descargar todo en ZIP
+                            </p>
+                            <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                              Carpetas por fecha con piezas y copy.txt
+                            </p>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setShowExportMenu(false);
+                            setExportProgress('Descargando...');
+                            try {
+                              const count = await downloadPostsOneByOne({
+                                posts: monthPosts,
+                                onProgress: setExportProgress,
+                              });
+                              onToast('success', `Se descargaron ${count} archivo(s) del mes.`);
+                            } catch (err) {
+                              onToast(
+                                'error',
+                                err instanceof Error ? err.message : 'Error descargando archivos.'
+                              );
+                            } finally {
+                              setExportProgress(null);
+                            }
+                          }}
+                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                        >
+                          <Download className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
+                          <div>
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                              Descargar uno por uno
+                            </p>
+                            <p className="text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                              Guarda cada imagen y video por separado
+                            </p>
+                          </div>
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {/* View tabs */}
